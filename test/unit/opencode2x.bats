@@ -489,7 +489,7 @@ make_validate_probe_fixture() {
 }
 
 make_delete_mock() {
-  local mock="$BATS_TEST_TMPDIR/del-mock-r37"
+  local mock="$BATS_TEST_TMPDIR/del-mock"
   mkdir -p "$mock"
   cat >"$mock/opencode" <<'EOF'
 #!/usr/bin/env bash
@@ -503,14 +503,14 @@ case "$1" in
 esac
 EOF
   chmod +x "$mock/opencode"
-  export DELETE_TRACK="$OCPROBE_RUN_DIR/deleted-r37.txt"
+  export DELETE_TRACK="$OCPROBE_RUN_DIR/deleted.txt"
   : >"$DELETE_TRACK"
 }
 
 @test "validate: a 5-message probe with a tool call is deleted (success path)" {
   make_validate_probe_fixture "ses_valOK111111111111111" "ocprobe-validate" "Reply with exactly: OK" 5 yes
   make_delete_mock
-  PATH="$BATS_TEST_TMPDIR/del-mock-r37:$PATH" run delete_session "ses_valOK111111111111111"
+  PATH="$BATS_TEST_TMPDIR/del-mock:$PATH" run delete_session "ses_valOK111111111111111"
   assert_success
   run cat "$DELETE_TRACK"
   assert_line "ses_valOK111111111111111"
@@ -519,7 +519,7 @@ EOF
 @test "validate: a validate TITLE with a lookalike prompt is still refused" {
   make_validate_probe_fixture "ses_valBAD11111111111111" "ocprobe-validate" "write my thesis" 5 no
   make_delete_mock
-  PATH="$BATS_TEST_TMPDIR/del-mock-r37:$PATH" run delete_session "ses_valBAD11111111111111"
+  PATH="$BATS_TEST_TMPDIR/del-mock:$PATH" run delete_session "ses_valBAD11111111111111"
   assert_failure
   assert_output --partial "not a configured probe prompt"
   run cat "$DELETE_TRACK"
@@ -529,7 +529,7 @@ EOF
 @test "validate: the relaxed ceiling is still bounded (101 messages refused)" {
   make_validate_probe_fixture "ses_valLONG1111111111111" "ocprobe-validate" "Reply with exactly: OK" 101 yes
   make_delete_mock
-  PATH="$BATS_TEST_TMPDIR/del-mock-r37:$PATH" run delete_session "ses_valLONG1111111111111"
+  PATH="$BATS_TEST_TMPDIR/del-mock:$PATH" run delete_session "ses_valLONG1111111111111"
   assert_failure
   assert_output --partial "message ceiling (100)"
   run cat "$DELETE_TRACK"
@@ -539,7 +539,7 @@ EOF
 @test "validate: the generic probe title keeps the tool-call refusal" {
   make_validate_probe_fixture "ses_genTOOL1111111111111" "ocprobe-probe" "Reply with exactly: OK" 3 yes
   make_delete_mock
-  PATH="$BATS_TEST_TMPDIR/del-mock-r37:$PATH" run delete_session "ses_genTOOL1111111111111"
+  PATH="$BATS_TEST_TMPDIR/del-mock:$PATH" run delete_session "ses_genTOOL1111111111111"
   assert_failure
   assert_output --partial "tool calls"
 }
@@ -556,12 +556,12 @@ EOF
   db="$OCPROBE_OPencode_DB"
   ts=$(now_ms)
   sqlite3 "$db" "UPDATE session_v2 SET time_created = $ts - 20*60*1000, time_updated = $ts - 20*60*1000 WHERE id='ses_valKILL1111111111111';"
-  PATH="$BATS_TEST_TMPDIR/del-mock-r37:$PATH" run cmd_session_cleanup
+  PATH="$BATS_TEST_TMPDIR/del-mock:$PATH" run cmd_session_cleanup
   assert_success
   assert_output --partial "would delete"
   run cat "$DELETE_TRACK"
   assert_output ""
-  PATH="$BATS_TEST_TMPDIR/del-mock-r37:$PATH" run cmd_session_cleanup --apply
+  PATH="$BATS_TEST_TMPDIR/del-mock:$PATH" run cmd_session_cleanup --apply
   assert_success
   run cat "$DELETE_TRACK"
   assert_line "ses_valKILL1111111111111"
@@ -573,7 +573,7 @@ EOF
 @test "delete_session: an absent id is already clean, success and no CLI call" {
   create_v2_db
   make_delete_mock
-  run delete_session "ses_absentR371111111111111"
+  run delete_session "ses_absentABC11111111111111"
   assert_success
   assert_output --partial "already clean"
   run cat "$DELETE_TRACK"

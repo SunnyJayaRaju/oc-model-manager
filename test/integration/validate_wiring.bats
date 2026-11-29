@@ -148,7 +148,7 @@ EOF
   export STUB_DB="$db"
 
   local mock_dir
-  mock_dir=$(mktemp -d "$BATS_TEST_TMPDIR/r37-mock-XXXXXX")
+  mock_dir=$(mktemp -d "$BATS_TEST_TMPDIR/probe-mock-XXXXXX")
   cat >"$mock_dir/opencode" <<'STUB'
 #!/usr/bin/env bash
 ts=$(python3 -c 'import time; print(int(time.time()*1000))')
