@@ -24,7 +24,7 @@ if url.endswith(".tar.gz"):
     payload = open(fx["tarball_path"], "rb").read()
 elif url.endswith(".tar.gz.sha256"):
     payload = ("%s  ocprobe.tar.gz\n" % fx["published_sha"]).encode()
-elif "raw.githubusercontent.com" in url:
+elif url.startswith("https://raw.githubusercontent.com/"):
     payload = fx["formula"].encode()
 else:
     sys.stderr.write("mock curl: refusing unexpected URL %s\n" % url)
