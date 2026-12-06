@@ -68,11 +68,11 @@ note "the live formula is copied to a temp file; the checked-out one is never wr
 BUILD="$REPO_ROOT/.rehearsal"
 rm -rf "$BUILD" 2>/dev/null || true
 mkdir -p "$BUILD/dist/ocprobe-$VERSION"
-cp -r "$REPO_ROOT/bin" "$REPO_ROOT/lib" "$REPO_ROOT/config" "$BUILD/dist/ocprobe-$VERSION/"
+cp -R "$REPO_ROOT/bin" "$REPO_ROOT/lib" "$REPO_ROOT/config" "$BUILD/dist/ocprobe-$VERSION/"
 for f in VERSION CHANGELOG.md LICENSE README.md CONTRIBUTING.md; do
 	[ -e "$REPO_ROOT/$f" ] && cp "$REPO_ROOT/$f" "$BUILD/dist/ocprobe-$VERSION/"
 done
-[ -d "$REPO_ROOT/docs" ] && cp -r "$REPO_ROOT/docs" "$BUILD/dist/ocprobe-$VERSION/"
+[ -d "$REPO_ROOT/docs" ] && cp -R "$REPO_ROOT/docs" "$BUILD/dist/ocprobe-$VERSION/"
 # COPYFILE_DISABLE=1: on macOS, bsdtar synthesises an AppleDouble ._* file per
 # archived file that carries an extended attribute. Meaningless to GNU tar.
 (cd "$BUILD/dist" && COPYFILE_DISABLE=1 tar -czf "ocprobe-$VERSION.tar.gz" "ocprobe-$VERSION/")

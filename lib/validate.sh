@@ -1111,7 +1111,7 @@ verify_blacklist_effect() {
 
 	for model in "${expected_blacklist[@]}"; do
 		VERIFY_WRITTEN=$((VERIFY_WRITTEN + 1))
-		if printf '%s\n' "$visible_models" | grep -qxF "$model"; then
+		if grep -qxF "$model" <<< "$visible_models"; then
 			VERIFY_STILL_VISIBLE=$((VERIFY_STILL_VISIBLE + 1))
 		else
 			VERIFY_HIDDEN=$((VERIFY_HIDDEN + 1))
