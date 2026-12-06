@@ -83,7 +83,7 @@ cmd_doctor() {
 	if [[ -f "$OCPROBE_OPencode_DB" ]]; then
 		log_info "opencode DB: OK ($OCPROBE_OPencode_DB)"
 		# Check DB integrity
-		if sqlite3 -readonly "$OCPROBE_OPencode_DB" "PRAGMA integrity_check;" 2>/dev/null | grep -q "ok"; then
+		if grep -q "ok" < <(sqlite3 -readonly "$OCPROBE_OPencode_DB" "PRAGMA integrity_check;" 2>/dev/null); then
 			log_info "DB integrity: OK"
 		else
 			log_warn "DB integrity: CHECK FAILED"
@@ -179,7 +179,7 @@ cmd_doctor() {
 		# Local tag check - skip in shallow clones or non-git dirs
 		if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
 			ver="$version_file_version"
-			if (git tag -l "v${ver}" 2>/dev/null || true) | grep -qx "v${ver}"; then
+			if grep -qx "v${ver}" < <(git tag -l "v${ver}" 2>/dev/null || true); then
 				echo "  Local tag v${ver}: FOUND"
 			else
 				echo "  Local tag v${ver}: MISSING"

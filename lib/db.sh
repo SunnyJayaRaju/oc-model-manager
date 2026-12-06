@@ -15,9 +15,9 @@ set -euo pipefail
 # caller that only reads keeps working; the file checks still guard writes.
 oc_db_is_v2() {
     [[ -f "$OCPROBE_OPencode_DB" ]] || return 1
-    sqlite3 -readonly "$OCPROBE_OPencode_DB" \
+    grep -q 1 < <(sqlite3 -readonly "$OCPROBE_OPencode_DB" \
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_v2' LIMIT 1;" \
-        2>/dev/null | grep -q 1
+        2>/dev/null)
 }
 
 # ---- Bound-parameter SQL runner (OpenCode 2.x paths) ------------------------

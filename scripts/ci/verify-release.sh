@@ -83,7 +83,7 @@ else
 fi
 
 # Shape first: 1.2.3, and only that. Everything downstream builds URLs from it.
-if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' <<< "$VERSION"; then
 	die_usage "'$VERSION' is not a MAJOR.MINOR.PATCH version"
 fi
 
@@ -322,7 +322,7 @@ else
 		# The asset is "<hash>  <name>". Compare the hash only, and say so if the
 		# shape is wrong rather than silently comparing nothing.
 		published="$(awk 'NR==1 {print $1}' "$WORK/ocprobe-$VERSION.tar.gz.sha256")"
-		if ! printf '%s' "$published" | grep -Eq '^[0-9a-f]{64}$'; then
+		if ! grep -Eq '^[0-9a-f]{64}$' <<< "$published"; then
 			bad "the .sha256 asset does not begin with a 64-hex hash: '$(head -1 "$WORK/ocprobe-$VERSION.tar.gz.sha256")'"
 		elif [ "$published" = "$COMPUTED_SHA" ]; then
 			ok "published sha256 matches the tarball exactly"

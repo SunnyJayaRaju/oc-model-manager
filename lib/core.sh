@@ -194,9 +194,9 @@ sql_escape() {
 	# Using od to avoid bash pattern matching issues with special characters
 	local hex_dump
 	hex_dump=$(printf '%s' "$input" | od -An -tx1)
-	echo "$hex_dump" | grep -q "00" && return 1 # null byte
-	echo "$hex_dump" | grep -q "0a" && return 1 # newline (LF)
-	echo "$hex_dump" | grep -q "0d" && return 1 # carriage return (CR)
+	grep -q "00" <<< "$hex_dump" && return 1 # null byte
+	grep -q "0a" <<< "$hex_dump" && return 1 # newline (LF)
+	grep -q "0d" <<< "$hex_dump" && return 1 # carriage return (CR)
 
 	# Escape single quotes by doubling them (SQLite standard)
 	printf '%s' "$input" | sed "s/'/''/g"

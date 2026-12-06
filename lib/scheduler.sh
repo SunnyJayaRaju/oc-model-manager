@@ -79,7 +79,7 @@ launchd_status() {
 	local plist
 	plist=$(launchd_plist_path)
 	if [[ -f "$plist" ]]; then
-		launchctl list | grep -q com.ocprobe.watch && echo "INSTALLED (running)" || echo "INSTALLED (not running)"
+		if grep -q com.ocprobe.watch < <(launchctl list); then echo "INSTALLED (running)"; else echo "INSTALLED (not running)"; fi
 	else
 		echo "NOT INSTALLED"
 	fi

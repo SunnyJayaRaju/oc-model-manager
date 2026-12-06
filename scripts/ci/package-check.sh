@@ -36,11 +36,11 @@ build() {
 	# The build job also copies docs/ (with a pandoc-generated man page) and the
 	# top-level files. Pandoc is not available in this job, so docs/ is copied
 	# as-is when present; the man page is irrelevant to what is being verified.
-	cp -r "$REPO_ROOT/bin" "$REPO_ROOT/lib" "$REPO_ROOT/config" "$WORK/dist/ocprobe-$VERSION/"
+	cp -R "$REPO_ROOT/bin" "$REPO_ROOT/lib" "$REPO_ROOT/config" "$WORK/dist/ocprobe-$VERSION/"
 	for f in VERSION CHANGELOG.md LICENSE README.md CONTRIBUTING.md; do
 		[ -e "$REPO_ROOT/$f" ] && cp "$REPO_ROOT/$f" "$WORK/dist/ocprobe-$VERSION/"
 	done
-	[ -d "$REPO_ROOT/docs" ] && cp -r "$REPO_ROOT/docs" "$WORK/dist/ocprobe-$VERSION/"
+	[ -d "$REPO_ROOT/docs" ] && cp -R "$REPO_ROOT/docs" "$WORK/dist/ocprobe-$VERSION/"
 	# COPYFILE_DISABLE=1: on macOS, bsdtar synthesises an AppleDouble ._* file
 	# for every file it archives that carries an extended attribute, so a
 	# tarball built on a macOS runner carries one junk member per real file.
@@ -52,7 +52,7 @@ build() {
 	note "built $TARBALL ($(wc -c <"$TARBALL" | tr -d ' ') bytes)"
 	# A release must not carry build residue; a stale .pyc from a local run is
 	# exactly the kind of thing that makes two builds of the same commit differ.
-	if find "$WORK/dist/ocprobe-$VERSION" \( -name '__pycache__' -o -name '*.pyc' \) -print -quit | grep -q .; then
+	if [[ -n "$(find "$WORK/dist/ocprobe-$VERSION" \( -name '__pycache__' -o -name '*.pyc' \) -print -quit)" ]]; then
 		die "the package contains a Python bytecode cache; it would differ between builds of the same commit"
 	fi
 	mkdir -p "$WORK/extract"
@@ -148,9 +148,9 @@ verify_install() {
 	rm -rf "${PREFIX:?}" "${WORK:?}/home" 2>/dev/null || true
 	mkdir -p "$PREFIX/bin" "$PREFIX/lib/ocprobe" "$PREFIX/share/ocprobe" "$WORK/home"
 
-	cp -r "$STAGE/bin/." "$PREFIX/bin/"
-	cp -r "$STAGE/lib/." "$PREFIX/lib/ocprobe/"
-	cp -r "$STAGE/config" "$PREFIX/share/ocprobe/config"
+	cp -R "$STAGE/bin/." "$PREFIX/bin/"
+	cp -R "$STAGE/lib/." "$PREFIX/lib/ocprobe/"
+	cp -R "$STAGE/config" "$PREFIX/share/ocprobe/config"
 	cp "$STAGE/VERSION" "$PREFIX/share/ocprobe/VERSION"
 
 	export HOME="$WORK/home"
@@ -201,7 +201,7 @@ EOF
 	# doctor exits non-zero when it finds things to complain about (a missing
 	# opencode install, say), which is not this job's concern. What matters is
 	# that it ran and produced output rather than dying on a missing library.
-	printf '%s\n' "$doctor" | grep -qi 'ocprobe' ||
+	grep -qi 'ocprobe' <<< "$doctor" ||
 		die "ocprobe doctor produced no recognisable output"
 
 	# --- 4. a real restore of a valid dump --------------------------------
